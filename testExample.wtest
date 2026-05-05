@@ -1,9 +1,96 @@
-import example.pepita
+import repartidores.*
+import vehiculos.*
+import destinos.*
+import paquete.*
+import empresa.*
 
-describe "group of tests for pepita" {
+describe "grupo de test 1ra parte" {
 
-  test "pepita has initial energy" {
-    assert.equals(100, pepita.energy())
+  test "Roberto puede llevar un paquete pago en un camion con acoplado" {
+    paquete.cambiarDestino(puenteBrooklyn)
+    paquete.realizarPago()
+    roberto.cambiarVehiculo(camion)
+    roberto.cambiarPeso(90)
+    assert.that(paquete.puedeSerEntregadoPor(roberto))
   }
 
+  test "Neo con credito no puede llevar un paquete que no está pago a la matrix"{
+    assert.notThat(paquete.puedeSerEntregadoPor(neo))
+    assert.that(neo.puedeLlamar())
+  }
+}
+
+describe "grupo test 2da parte" {
+  test "Contratar un mensajero" {
+    empresa.contratar(roberto)
+    assert.equals(1, empresa.getTamaño())
+  }
+  test "Despedir un mensajero" {
+    empresa.contratar(roberto)
+    empresa.despedir(roberto)
+    assert.equals(0, empresa.getTamaño())
+  }
+
+  test "Despedir todos los mensajeros" {
+    empresa.contratar(roberto)
+    empresa.contratar(neo)
+    empresa.despedirTodos()
+    assert.equals(0, empresa.getTamaño())
+  }
+
+  test "Inicialmente no es grande la mensajeria" {
+    assert.notThat(empresa.esGrande())
+  }
+
+  test "Contratando 3 mensajeros es grande" {
+    empresa.contratar(roberto)
+    empresa.contratar(neo)
+    empresa.contratar(chuckNorris)
+    assert.that(empresa.esGrande())
+  }
+
+  test "El primer contratado es roberto y puede entregar el paquete en brooklyn"{
+    empresa.contratar(roberto)
+    paquete.realizarPago()
+    paquete.cambiarDestino(puenteBrooklyn)
+    assert.that(empresa.puedeSerEntregadorPorPrimero(paquete))
+  }
+
+  test "Contratando a roberto y chuck el peso del ultimo repartidor debe ser 80" {
+    empresa.contratar(roberto)
+    empresa.contratar(chuckNorris)
+    assert.equals(80, empresa.pesoUltimoRepartidor())
+  }
+}
+
+describe "grupo tests 3ra parte" {
+  test "paquete a la matrix puede ser entregado por la empresa" {
+    empresa.contratar(chuckNorris)
+    paquete.realizarPago()
+    assert.that(empresa.puedeSerEntregado(paquete))
+  }
+
+  test "los mensajeros que pueden entrar el paquete a brooklyn serian chuck y neo"{
+    empresa.contratar(roberto)
+    roberto.cambiarVehiculo(camion)
+    camion.cambiarAcoplados(5)
+    empresa.contratar(neo)
+    empresa.contratar(chuckNorris)
+    paquete.cambiarDestino(puenteBrooklyn)
+    paquete.realizarPago()
+    assert.equals([neo,chuckNorris], empresa.todosLosQuePuedenEntregar(paquete))
+  }
+
+  test "Con roberto yendo en bici y neo no tiene sobrepeso"{
+    empresa.contratar(roberto)
+    empresa.contratar(neo)
+    assert.notThat(empresa.tieneSobrepeso())
+  }
+
+  test "Con roberto yendo en camion con 2 acoplados tiene sobrepeso" {
+    empresa.contratar(roberto)
+    roberto.cambiarVehiculo(camion)
+    camion.cambiarAcoplados(2)
+    assert.that(empresa.tieneSobrepeso())
+  }
 }
